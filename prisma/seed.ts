@@ -25,7 +25,6 @@ async function main() {
     console.log(`  ✔ Role: ${name}`);
   }
 
-  // ── Departments ────────────────────────────────────────────────────────────
   const departments = [
     { name: 'Water Supply', code: 'WS' },
     { name: 'Sanitation', code: 'SAN' },

@@ -17,7 +17,6 @@ import { QueryComplaintDto } from './dto/query-complaint.dto';
 import { paginate, buildPaginationMeta } from '../common/utils/pagination.util';
 import { generateTicketNumber } from '../common/utils/ticket.util';
 
-// Valid status transitions
 const STATUS_TRANSITIONS: Record<ComplaintStatus, ComplaintStatus[]> = {
   submitted:   ['assigned', 'rejected'],
   assigned:    ['in_progress', 'rejected'],
@@ -30,8 +29,6 @@ const STATUS_TRANSITIONS: Record<ComplaintStatus, ComplaintStatus[]> = {
 @Injectable()
 export class ComplaintsService {
   constructor(private readonly prisma: PrismaService) {}
-
-  // ── Create ─────────────────────────────────────────────────────────────────
 
   async create(dto: CreateComplaintDto, residentId: string) {
     const count = await this.prisma.complaint.count();
@@ -64,8 +61,6 @@ export class ComplaintsService {
     return complaint;
   }
 
-  // ── Find All ───────────────────────────────────────────────────────────────
-
   async findAll(query: QueryComplaintDto) {
     const { skip, take } = paginate(query);
     const where = this.buildWhere(query);
@@ -83,8 +78,6 @@ export class ComplaintsService {
 
     return { data: complaints, meta: buildPaginationMeta(total, query) };
   }
-
-  // ── Find One ───────────────────────────────────────────────────────────────
 
   async findOne(id: string) {
     const complaint = await this.prisma.complaint.findFirst({
@@ -106,8 +99,6 @@ export class ComplaintsService {
     return complaint;
   }
 
-  // ── My Complaints (resident) ───────────────────────────────────────────────
-
   async findMyComplaints(residentId: string, query: QueryComplaintDto) {
     const { skip, take } = paginate(query);
     const where = { ...this.buildWhere(query), resident_id: residentId, deleted_at: null };
@@ -123,8 +114,6 @@ export class ComplaintsService {
 
     return { data: complaints, meta: buildPaginationMeta(total, query) };
   }
-
-  // ── By Department ──────────────────────────────────────────────────────────
 
   async findByDepartment(departmentId: string, query: QueryComplaintDto) {
     const { skip, take } = paginate(query);
@@ -142,8 +131,6 @@ export class ComplaintsService {
     return { data: complaints, meta: buildPaginationMeta(total, query) };
   }
 
-  // ── By Employee ────────────────────────────────────────────────────────────
-
   async findByEmployee(employeeId: string, query: QueryComplaintDto) {
     const { skip, take } = paginate(query);
     const where = { ...this.buildWhere(query), employee_id: employeeId, deleted_at: null };
@@ -159,8 +146,6 @@ export class ComplaintsService {
 
     return { data: complaints, meta: buildPaginationMeta(total, query) };
   }
-
-  // ── Update ─────────────────────────────────────────────────────────────────
 
   async update(id: string, dto: UpdateComplaintDto, userId: string, roles: string[]) {
     const complaint = await this.findOne(id);
@@ -179,8 +164,6 @@ export class ComplaintsService {
     });
   }
 
-  // ── Soft Delete ────────────────────────────────────────────────────────────
-
   async remove(id: string, userId: string, roles: string[]) {
     const complaint = await this.findOne(id);
 
@@ -195,8 +178,6 @@ export class ComplaintsService {
     return { message: 'Complaint deleted' };
   }
 
-  // ── Assign ─────────────────────────────────────────────────────────────────
-
   async assign(id: string, dto: AssignComplaintDto, actorId: string) {
     const complaint = await this.findOne(id);
 
@@ -204,7 +185,7 @@ export class ComplaintsService {
       throw new BadRequestException('Only submitted or reopened complaints can be assigned');
     }
 
-    // Verify employee belongs to the department
+    
     const staffRecord = await this.prisma.departmentStaff.findUnique({
       where: {
         user_id_department_id: {
@@ -240,8 +221,6 @@ export class ComplaintsService {
     return updated;
   }
 
-  // ── Change Status ──────────────────────────────────────────────────────────
-
   async changeStatus(id: string, dto: ChangeComplaintStatusDto, actorId: string, roles: string[]) {
     const complaint = await this.findOne(id);
     const currentStatus = complaint.status as ComplaintStatus;
@@ -253,7 +232,7 @@ export class ComplaintsService {
       );
     }
 
-    // Employees cannot reject
+    
     if (dto.status === ComplaintStatus.rejected && roles.includes('EMPLOYEE') && !roles.includes('DEPARTMENT_ADMIN')) {
       throw new ForbiddenException('Employees cannot reject complaints');
     }
@@ -281,8 +260,6 @@ export class ComplaintsService {
     return updated;
   }
 
-  // ── Update Priority ────────────────────────────────────────────────────────
-
   async updatePriority(id: string, dto: UpdatePriorityDto, actorId: string) {
     const complaint = await this.findOne(id);
 
@@ -302,8 +279,6 @@ export class ComplaintsService {
     return updated;
   }
 
-  // ── Update Due Date ────────────────────────────────────────────────────────
-
   async updateDueDate(id: string, dto: UpdateDueDateDto, actorId: string) {
     await this.findOne(id);
 
@@ -322,8 +297,6 @@ export class ComplaintsService {
 
     return updated;
   }
-
-  // ── Reopen ─────────────────────────────────────────────────────────────────
 
   async reopen(id: string, dto: ReopenComplaintDto, residentId: string) {
     const complaint = await this.findOne(id);
@@ -353,8 +326,6 @@ export class ComplaintsService {
     return updated;
   }
 
-  // ── Logs ───────────────────────────────────────────────────────────────────
-
   async getLogs(complaintId: string) {
     await this.findOne(complaintId);
     return this.prisma.complaintLog.findMany({
@@ -366,8 +337,6 @@ export class ComplaintsService {
       orderBy: { created_at: 'desc' },
     });
   }
-
-  // ── Helpers ────────────────────────────────────────────────────────────────
 
   private buildWhere(query: QueryComplaintDto) {
     const where: any = { deleted_at: null };

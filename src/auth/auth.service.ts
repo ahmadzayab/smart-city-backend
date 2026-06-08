@@ -108,8 +108,6 @@ export class AuthService {
     return this.sanitizeUser(user);
   }
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-
   private async generateTokens(userId: string, email: string, roles: string[]) {
     const payload = { sub: userId, email, roles };
     const accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') as string;
