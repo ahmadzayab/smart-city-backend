@@ -5,12 +5,10 @@ import { ComplaintStatus, PriorityLevel } from '@prisma/client';
 export class QueryComplaintDto {
   @ApiPropertyOptional({ example: 1 })
   @IsOptional()
-  @IsNumberString()
   page?: number;
 
   @ApiPropertyOptional({ example: 10 })
   @IsOptional()
-  @IsNumberString()
   limit?: number;
 
   @ApiPropertyOptional({ enum: ComplaintStatus })
